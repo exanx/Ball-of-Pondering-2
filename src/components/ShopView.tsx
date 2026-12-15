@@ -357,26 +357,26 @@ export function ShopView({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-14">
+    <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 sm:pt-7 pb-10">
       {/* Header row */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-7">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-normal text-slate-900 dark:text-[#f4f2ee]">
+          <h1 className="font-display text-2xl sm:text-4xl font-normal text-slate-900 dark:text-[#f4f2ee]">
             Orb Shop
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Collect distinct crystal geometries, prismatic glass finishes, and
             living nebulae.
           </p>
         </div>
 
-        <div className="flex items-center gap-5 self-start sm:self-auto">
+        <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
           <div className="text-left sm:text-right">
-            <div className="inline-flex items-center gap-1.5 font-mono tabular-nums text-xl font-medium text-slate-900 dark:text-[#f4f2ee]">
+            <div className="inline-flex items-center gap-1.5 font-mono tabular-nums text-lg sm:text-xl font-medium text-slate-900 dark:text-[#f4f2ee]">
               <Sparkles className="w-4 h-4 text-[#9d8df1]" />
               <span>{sparks}</span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
               Starlight Sparks
             </p>
           </div>
@@ -384,7 +384,7 @@ export function ShopView({
           <button
             type="button"
             onClick={onGoToPonder}
-            className="min-h-[44px] px-5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-[#f4f2ee] dark:text-[#080b14] dark:hover:bg-white text-sm font-medium transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 sm:px-5 rounded-2xl bg-slate-900 text-white hover:bg-slate-800 dark:bg-[#f4f2ee] dark:text-[#080b14] dark:hover:bg-white text-sm font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             Back to Orb
           </button>
@@ -394,7 +394,7 @@ export function ShopView({
       {/* Live 3D Showcase Panel (single WebGL instance for sharp performance) */}
       <section
         aria-label="Selected relic 3D preview"
-        className={`rounded-3xl p-6 sm:p-8 mb-8 grid grid-cols-1 md:grid-cols-[280px_1fr] items-center gap-6 md:gap-10 ${cardSurface}`}
+        className={`rounded-3xl p-4 sm:p-7 mb-6 sm:mb-8 grid grid-cols-1 md:grid-cols-[248px_1fr] items-center gap-4 sm:gap-6 md:gap-9 ${cardSurface}`}
       >
         <div className="flex flex-col items-center justify-center">
           <CelestialOrb
@@ -406,11 +406,11 @@ export function ShopView({
             liquidGlassEnabled={liquidGlassEnabled}
             animationsEnabled={animationsEnabled}
             isDark={isDark}
-            sizeClassName="w-[228px] h-[228px] sm:w-[260px] sm:h-[260px]"
+            sizeClassName="w-[192px] h-[192px] sm:w-[238px] sm:h-[238px] md:w-[248px] md:h-[248px]"
             onPonder={handlePreviewTap}
           />
-          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-            Drag to rotate · Hover or tap preview to cycle colors
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1 text-center">
+            Drag to rotate · Tap preview to cycle colors
           </p>
         </div>
 
@@ -519,7 +519,7 @@ export function ShopView({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {ORB_CATALOG.map((orb) => {
             const owned = ownedSet.has(orb.id);
             const equipped = equippedOrbId === orb.id;
@@ -542,7 +542,7 @@ export function ShopView({
                   }
                 }}
                 aria-pressed={selected}
-                className={`group flex flex-col justify-between rounded-2xl p-4 text-left transition-all cursor-pointer ${cardSurface} ${
+                className={`group flex flex-col justify-between rounded-2xl p-3 sm:p-4 text-left transition-all cursor-pointer ${cardSurface} ${
                   selected
                     ? 'ring-2 ring-slate-900/70 dark:ring-white/75'
                     : 'hover:ring-1 hover:ring-slate-900/20 dark:hover:ring-white/25'
@@ -550,7 +550,7 @@ export function ShopView({
               >
                 <div>
                   <div
-                    className="relative aspect-[4/3] w-full rounded-xl mb-3.5 flex items-center justify-center overflow-hidden bg-[#0b1020] amoled:bg-black"
+                    className="relative aspect-[4/3] w-full rounded-xl mb-2.5 sm:mb-3.5 flex items-center justify-center overflow-hidden bg-[#0b1020] amoled:bg-black"
                     style={{
                       backgroundImage: `radial-gradient(circle at 50% 45%, ${orb.theme.glowRgba} 0%, rgba(11,16,32,0.92) 72%)`,
                     }}
@@ -559,21 +559,21 @@ export function ShopView({
                   </div>
 
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-display text-lg font-normal text-slate-900 dark:text-[#f4f2ee] leading-snug">
+                    <h3 className="font-display text-[15px] sm:text-lg font-normal text-slate-900 dark:text-[#f4f2ee] leading-snug">
                       {orb.name}
                     </h3>
                   </div>
 
                   <p
-                    className="text-xs mt-1 font-medium"
+                    className="text-[11px] sm:text-xs mt-1 font-medium"
                     style={{ color: accentColor }}
                   >
                     {orb.shapeLabel} · {orb.materialLabel}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-900/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2">
-                  <span className="font-mono tabular-nums text-xs font-medium text-slate-600 dark:text-slate-300">
+                <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-slate-900/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-1.5 sm:gap-2">
+                  <span className="font-mono tabular-nums text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
                     {equipped
                       ? 'Equipped'
                       : owned
@@ -594,7 +594,7 @@ export function ShopView({
                       }
                     }}
                     disabled={equipped || (!owned && !affordable)}
-                    className={`min-h-[44px] px-4 rounded-xl text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                    className={`min-h-[44px] px-3 sm:px-4 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                       equipped
                         ? 'bg-emerald-600/15 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
                         : owned

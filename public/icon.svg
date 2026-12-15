@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#080B14" />
+  <radialGradient id="halo" cx="50%" cy="50%" r="48%">
+    <stop offset="0%" stop-color="#A594F9" stop-opacity="0.45" />
+    <stop offset="60%" stop-color="#5EEAD4" stop-opacity="0.18" />
+    <stop offset="100%" stop-color="#080B14" stop-opacity="0" />
+  </radialGradient>
+  <circle cx="256" cy="256" r="228" fill="url(#halo)" />
+  <radialGradient id="orbFill" cx="38%" cy="32%" r="68%">
+    <stop offset="0%" stop-color="#FBFaff" stop-opacity="0.96" />
+    <stop offset="32%" stop-color="#A594F9" stop-opacity="0.72" />
+    <stop offset="72%" stop-color="#39287D" stop-opacity="0.88" />
+    <stop offset="100%" stop-color="#141136" stop-opacity="0.96" />
+  </radialGradient>
+  <circle cx="256" cy="256" r="146" fill="url(#orbFill)" stroke="#E2DDFE" stroke-opacity="0.55" stroke-width="4" />
+  <ellipse cx="212" cy="196" rx="52" ry="26" transform="rotate(-28 212 196)" fill="#FFFFFF" fill-opacity="0.34" />
+  <circle cx="288" cy="264" r="38" fill="#5EEAD4" fill-opacity="0.32" />
+  <path d="M262 214 L267 228 L281 233 L267 238 L262 252 L257 238 L243 233 L257 228 Z" fill="#FDE68A" />
+  <circle cx="222" cy="268" r="5" fill="#FDE68A" fill-opacity="0.9" />
+  <circle cx="302" cy="236" r="4" fill="#FFFFFF" fill-opacity="0.85" />
+</svg>

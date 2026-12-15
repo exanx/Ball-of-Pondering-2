@@ -27,7 +27,7 @@ export const EXPANSION_ENTRIES_D: readonly RawPondering[] = [
   { text: 'If you whisper secrets to a houseplant, it mostly appreciates the extra carbon dioxide.', category: 'whimsy', kind: 'Absurdity', emoji: '🪴' },
   { text: 'Spotted hyenas communicate troop alliances through subtle pitch shifts inside complex giggling whoops.', category: 'nature', kind: 'Fact', emoji: '🐾' },
   { text: 'The English word “nice” originally meant foolish or ignorant before drifting into a compliment.', category: 'language', kind: 'Fact', emoji: '📖' },
-  { text: 'For every person who has ever walked the Earth, there are still more possible chess games than atoms in the visible cosmos.', category: 'mind', kind: 'Fact', emoji: '♟️' },
+  { text: 'For every person who has ever walked the Earth, there are still more possible chess games than atoms in the visible cosmos.', category: 'cosmos', kind: 'Fact', emoji: '♟️' },
   { text: 'In 1814, a ruptured wooden vat in London sent more than 300,000 gallons of porter beer surging through St. Giles.', category: 'history', kind: 'Fact', emoji: '🍺' },
   { text: 'Mercury’s iron core makes up roughly 85 percent of the planet’s entire radius.', category: 'cosmos', kind: 'Fact', emoji: '🪐' },
   { text: 'An archerfish calculates light refraction at the water’s surface before spitting down insects mid-leaf.', category: 'nature', kind: 'Fact', emoji: '🐟' },

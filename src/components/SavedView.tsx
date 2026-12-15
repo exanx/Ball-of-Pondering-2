@@ -52,7 +52,7 @@ export function SavedView({
       '='.repeat(46),
       '',
       ...savedItems.map(
-        (item) => `#${item.id} · ${item.kind}\n“${item.text}”\n`
+        (item) => `#${item.id} · ${item.category}\n“${item.text}”\n`
       ),
     ];
     const blob = new Blob([lines.join('\n')], {
@@ -70,13 +70,13 @@ export function SavedView({
   const btnSurface = liquidGlassEnabled ? 'glass-pill-btn' : 'matte-btn';
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-8 pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+    <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 sm:pt-7 pb-10">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-7">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-normal text-slate-900 dark:text-[#f4f2ee]">
+          <h1 className="font-display text-2xl sm:text-4xl font-normal text-slate-900 dark:text-[#f4f2ee]">
             Saved
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
             {savedItems.length} bookmarked{' '}
             {savedItems.length === 1 ? 'pondering' : 'ponderings'}
           </p>
@@ -87,7 +87,7 @@ export function SavedView({
             <button
               type="button"
               onClick={handleCopyAll}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 transition-all cursor-pointer ${btnSurface}`}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 transition-all cursor-pointer ${btnSurface}`}
             >
               {copiedAll ? (
                 <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -99,7 +99,7 @@ export function SavedView({
             <button
               type="button"
               onClick={handleExportTxt}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 transition-all cursor-pointer ${btnSurface}`}
+              className={`inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 transition-all cursor-pointer ${btnSurface}`}
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export</span>
@@ -117,7 +117,7 @@ export function SavedView({
             No saved ponderings yet
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-6">
-            Whenever a fun fact or quiet thought catches your eye, tap Save to keep it in your collection.
+            Whenever a fun fact, quote, or quiet thought catches your eye, tap Save to keep it in your collection.
           </p>
           <button
             type="button"
@@ -128,13 +128,13 @@ export function SavedView({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
           {savedItems.map((item) => {
             const theme = getOrbThemeForItem(item.id);
             return (
               <article
                 key={item.id}
-                className={`flex flex-col justify-between rounded-2xl p-6 ${cardSurface}`}
+                className={`flex flex-col justify-between rounded-2xl p-5 sm:p-6 ${cardSurface}`}
               >
                 <div>
                   <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3">
@@ -144,23 +144,23 @@ export function SavedView({
                         color: isDark ? theme.accentHex : theme.lightAccentHex,
                       }}
                     >
-                      {item.kind}
+                      {item.category}
                     </span>
                     <span className="font-mono tabular-nums text-[11px]">
                       #{String(item.id).padStart(3, '0')}
                     </span>
                   </div>
-                  <p className="font-display text-lg leading-relaxed text-slate-900 dark:text-[#f4f2ee]">
+                  <p className="font-display text-[17px] sm:text-lg leading-relaxed text-slate-900 dark:text-[#f4f2ee]">
                     {item.text}
                   </p>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-end gap-1.5">
+                <div className="mt-4 pt-3 border-t border-slate-900/[0.06] dark:border-white/[0.08] flex items-center justify-end gap-1.5">
                   <button
                     type="button"
                     onClick={() => onOpenShare(item)}
                     aria-label={`Share pondering ${item.id}`}
-                    className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>
@@ -168,7 +168,7 @@ export function SavedView({
                     type="button"
                     onClick={() => onToggleSave(item.id)}
                     aria-label={`Remove pondering ${item.id} from saved`}
-                    className="min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-xl text-[#9b7420] dark:text-[#e6c47b] bg-[#e6c47b]/15 hover:bg-[#e6c47b]/25 transition-colors cursor-pointer"
+                    className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl text-[#9b7420] dark:text-[#e6c47b] bg-[#e6c47b]/15 hover:bg-[#e6c47b]/25 transition-colors cursor-pointer"
                   >
                     <Bookmark className="w-4 h-4" fill="currentColor" />
                   </button>

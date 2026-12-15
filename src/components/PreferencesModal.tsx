@@ -1,11 +1,27 @@
 import { useState } from 'react';
-import { Circle, Moon, RotateCcw, Sun, Volume2, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Circle,
+  HelpCircle,
+  Moon,
+  RefreshCw,
+  RotateCcw,
+  Sun,
+  Volume2,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import type { AppPreferences, SoundStyle } from '../types/pondering';
+import type { PWAState } from '../hooks/usePWA';
 import { playPonderSound } from '../utils/soundEngine';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface PreferencesModalProps {
   preferences: AppPreferences;
+  pwa: PWAState;
   onUpdate: (next: Partial<AppPreferences>) => void;
+  onOpenStarterGuide: () => void;
   onResetProgress: () => void;
   onClose: () => void;
 }
@@ -19,7 +35,9 @@ const SOUND_STYLES: readonly { id: SoundStyle; label: string }[] = [
 
 export function PreferencesModal({
   preferences,
+  pwa,
   onUpdate,
+  onOpenStarterGuide,
   onResetProgress,
   onClose,
 }: PreferencesModalProps) {
@@ -197,6 +215,37 @@ export function PreferencesModal({
               />
             </button>
           </div>
+
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-slate-900 dark:text-white">
+                Orb-Only Mode
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Center the orb alone on screen with no facts or buttons for pure tapping
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={preferences.orbOnlyMode}
+              aria-label="Toggle orb-only mode"
+              onClick={() =>
+                onUpdate({ orbOnlyMode: !preferences.orbOnlyMode })
+              }
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                preferences.orbOnlyMode
+                  ? 'bg-[#9d8df1]'
+                  : 'bg-slate-300 dark:bg-white/20'
+              }`}
+            >
+              <span
+                className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                  preferences.orbOnlyMode ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
         </div>
 
         {/* Audio */}
@@ -266,8 +315,111 @@ export function PreferencesModal({
           )}
         </div>
 
-        {/* Reset Progress */}
-        <div className="pt-5">
+        {/* Offline & App Updates */}
+        <div className="py-5 border-b border-slate-900/[0.08] dark:border-white/[0.08] space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-slate-900 dark:text-white">
+                Offline &amp; Updates
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                {pwa.isOnline ? (
+                  <Wifi className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                ) : (
+                  <WifiOff className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                )}
+                <span>
+                  {!pwa.isOnline
+                    ? 'Offline · Full library available without internet'
+                    : pwa.offlineReady
+                    ? 'Online · Ready for offline use'
+                    : 'Online · Caching library for offline use'}
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {pwa.needRefresh ? (
+            <button
+              type="button"
+              disabled={pwa.isApplyingUpdate}
+              onClick={() => {
+                void pwa.applyUpdate();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-[#5b4bc4] hover:bg-[#4c3eb3] dark:bg-[#a594f9] dark:text-[#080b14] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${pwa.isApplyingUpdate ? 'animate-spin' : ''}`}
+              />
+              <span>
+                {pwa.isApplyingUpdate
+                  ? 'Updating App...'
+                  : 'Install Update & Reload'}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={!pwa.isOnline || pwa.updateStatus === 'checking'}
+              onClick={() => {
+                void pwa.checkForUpdates();
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-slate-900/12 dark:border-white/14 text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 text-sm font-medium transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+            >
+              {pwa.updateStatus === 'up-to-date' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              ) : (
+                <RefreshCw
+                  className={`w-4 h-4 ${
+                    pwa.updateStatus === 'checking' ? 'animate-spin' : ''
+                  }`}
+                />
+              )}
+              <span>
+                {!pwa.isOnline
+                  ? 'Connect to Internet to Update'
+                  : pwa.updateStatus === 'checking'
+                  ? 'Checking for Updates...'
+                  : pwa.updateStatus === 'up-to-date'
+                  ? 'Up to Date'
+                  : 'Check for Updates'}
+              </span>
+            </button>
+          )}
+
+          {pwa.updateStatus === 'up-to-date' && pwa.isOnline && !pwa.needRefresh && (
+            <p className="text-[11px] text-emerald-600 dark:text-emerald-400 text-center">
+              You have the latest facts, orbs, and offline bundle.
+            </p>
+          )}
+          {pwa.updateStatus === 'error' && (
+            <p className="text-[11px] text-amber-600 dark:text-amber-400 text-center">
+              Unable to reach update server right now. Try again when online.
+            </p>
+          )}
+
+          <PWAInstallButton
+            isInstallable={pwa.isInstallable}
+            isInstalled={pwa.isInstalled}
+            isIOS={pwa.isIOS}
+            onInstall={pwa.install}
+          />
+        </div>
+
+        {/* Starter Guide & Reset Progress */}
+        <div className="pt-5 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onOpenStarterGuide();
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-slate-900/10 dark:border-white/12 text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 text-sm font-medium transition-colors cursor-pointer"
+          >
+            <HelpCircle className="w-4 h-4" />
+            <span>View Starter Guide</span>
+          </button>
+
           {!confirmReset ? (
             <button
               type="button"

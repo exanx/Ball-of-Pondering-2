@@ -49,7 +49,7 @@ export function CelestialOrb({
   liquidGlassEnabled,
   animationsEnabled,
   isDark,
-  sizeClassName = 'w-[268px] h-[268px] sm:w-[318px] sm:h-[318px]',
+  sizeClassName = 'w-[clamp(176px,27dvh,272px)] h-[clamp(176px,27dvh,272px)] md:w-[clamp(236px,30dvh,312px)] md:h-[clamp(236px,30dvh,312px)]',
   onPonder,
 }: CelestialOrbProps) {
   const canvasMountRef = useRef<HTMLDivElement | null>(null);

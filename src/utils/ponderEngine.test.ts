@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PONDERINGS, VALID_PONDERING_IDS } from '../data/ponderings';
-import { ORB_THEMES } from '../types/pondering';
+import { ORB_THEMES, PONDERING_CATEGORIES } from '../types/pondering';
 import { STARTER_ORB_ID } from '../data/orbCatalog';
 import {
   computeNextStreak,
   computePonderSparkReward,
+  countDiscoveredByCategory,
   formatDailyNumber,
   getMilestoneReached,
   getThemeIndexForThemeId,
@@ -14,8 +15,9 @@ import {
   sanitizePersistedState,
 } from './ponderEngine';
 
-test('dataset contains 1000+ unique ponderings with valid fields', () => {
-  assert.ok(PONDERINGS.length >= 1000, `Expected >= 1000 items, got ${PONDERINGS.length}`);
+test('dataset contains 1650+ unique ponderings, all 16 curated categories, and 170+ jokes', () => {
+  assert.ok(PONDERINGS.length >= 1650, `Expected >= 1650 items, got ${PONDERINGS.length}`);
+  assert.equal(PONDERING_CATEGORIES.length, 16);
 
   const uniqueIds = new Set(PONDERINGS.map((item) => item.id));
   assert.equal(uniqueIds.size, PONDERINGS.length, 'IDs must be unique');
@@ -24,15 +26,65 @@ test('dataset contains 1000+ unique ponderings with valid fields', () => {
     PONDERINGS.map((item) => item.text.trim().toLowerCase())
   );
   assert.equal(uniqueTexts.size, PONDERINGS.length, 'Pondering texts must be unique');
+
+  const counts = new Map<string, number>();
+  for (const item of PONDERINGS) {
+    counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+  }
+  for (const expected of PONDERING_CATEGORIES) {
+    assert.ok((counts.get(expected) ?? 0) > 0, `Expected entries for category ${expected}`);
+  }
+  assert.ok((counts.get('Joke') ?? 0) >= 170, `Expected >= 170 jokes, got ${counts.get('Joke')}`);
+  assert.ok((counts.get('Places') ?? 0) >= 40, `Expected >= 40 Places facts, got ${counts.get('Places')}`);
+  assert.ok((counts.get('Famous People') ?? 0) >= 40, `Expected >= 40 Famous People facts, got ${counts.get('Famous People')}`);
+  assert.ok((counts.get('World Faiths') ?? 0) >= 35, `Expected >= 35 World Faiths facts, got ${counts.get('World Faiths')}`);
+  assert.ok((counts.get('Science & Tech') ?? 0) >= 40, `Expected >= 40 Science & Tech facts, got ${counts.get('Science & Tech')}`);
 });
 
-test('pickNextPondering prefers unseen entries and avoids immediate repeat', () => {
-  const sample = PONDERINGS.slice(0, 4); // ids 1, 2, 3, 4
-  const next = pickNextPondering(sample, [1, 2, 3], 1, () => 0);
+test('pickNextPondering prefers unseen entries, filters by category and exclusions, and avoids immediate repeat', () => {
+  const sample = PONDERINGS.slice(0, 4); // ids 1, 2, 3, 4 (all Universe)
+  const next = pickNextPondering(sample, [1, 2, 3], 1, 'All', () => 0);
   assert.equal(next?.id, 4);
 
-  const repeated = pickNextPondering(sample, [1, 2, 3, 4], 1, () => 0);
+  const repeated = pickNextPondering(sample, [1, 2, 3, 4], 1, 'All', () => 0);
   assert.equal(repeated?.id, 2);
+
+  const jokePick = pickNextPondering(PONDERINGS, [], null, 'Joke', () => 0.35);
+  assert.equal(jokePick?.category, 'Joke');
+
+  const animalPick = pickNextPondering(PONDERINGS, [], null, 'Animals', () => 0.25);
+  assert.equal(animalPick?.category, 'Animals');
+
+  const placesPick = pickNextPondering(PONDERINGS, [], null, 'Places', () => 0.4);
+  assert.equal(placesPick?.category, 'Places');
+
+  const famousPick = pickNextPondering(PONDERINGS, [], null, 'Famous People', () => 0.4);
+  assert.equal(famousPick?.category, 'Famous People');
+
+  const twoCategorySample = [
+    PONDERINGS.find((item) => item.category === 'Universe')!,
+    PONDERINGS.find((item) => item.category === 'Places')!,
+  ];
+  const filteredPick = pickNextPondering(
+    twoCategorySample,
+    [],
+    null,
+    'All',
+    () => 0,
+    ['Universe']
+  );
+  assert.equal(filteredPick?.category, 'Places');
+});
+
+test('countDiscoveredByCategory tracks discovered entries per category cleanly', () => {
+  const firstJoke = PONDERINGS.find((item) => item.category === 'Joke');
+  const firstAnimal = PONDERINGS.find((item) => item.category === 'Animals');
+  assert.ok(firstJoke && firstAnimal);
+
+  const counts = countDiscoveredByCategory(PONDERINGS, [firstJoke.id, firstAnimal.id]);
+  assert.equal(counts.Joke, 1);
+  assert.equal(counts.Animals, 1);
+  assert.equal(counts.Food, 0);
 });
 
 test('pickNextOrbThemeIndex always advances to a different visual theme', () => {
@@ -86,6 +138,7 @@ test('sanitizePersistedState validates liquidGlassEnabled, animationsEnabled, sh
       sparks: 42.9,
       ownedOrbIds: ['tessera-cube', 'fake-orb'],
       equippedOrbId: 'unowned-or-invalid',
+      selectedCategory: 'Joke',
       discoveredIds: [1, 1, 9999, 'bad'],
       savedIds: [2, -1],
       historyIds: [3, 4],
@@ -99,6 +152,8 @@ test('sanitizePersistedState validates liquidGlassEnabled, animationsEnabled, sh
         typewriterEnabled: true,
         liquidGlassEnabled: false,
         animationsEnabled: false,
+        orbOnlyMode: true,
+        hasSeenStarterGuide: true,
       },
     },
     VALID_PONDERING_IDS
@@ -108,13 +163,27 @@ test('sanitizePersistedState validates liquidGlassEnabled, animationsEnabled, sh
   assert.equal(clean.sparks, 42);
   assert.deepEqual(clean.ownedOrbIds, [STARTER_ORB_ID, 'tessera-cube']);
   assert.equal(clean.equippedOrbId, STARTER_ORB_ID);
+  assert.equal(clean.selectedCategory, 'Joke');
   assert.deepEqual(clean.discoveredIds, [1]);
   assert.deepEqual(clean.savedIds, [2]);
   assert.equal(clean.preferences.theme, 'light');
   assert.equal(clean.preferences.soundStyle, 'harp');
   assert.equal(clean.preferences.liquidGlassEnabled, false);
   assert.equal(clean.preferences.animationsEnabled, false);
-  assert.equal(formatDailyNumber(7, 500), '#007 of 500');
+  assert.equal(clean.preferences.orbOnlyMode, true);
+  assert.equal(clean.preferences.hasSeenStarterGuide, true);
+  assert.equal(formatDailyNumber(7), '#007');
+  assert.equal(formatDailyNumber(1042), '#1042');
+
+  const invalidCategory = sanitizePersistedState(
+    {
+      selectedCategory: 'NonExistentTopic',
+    },
+    VALID_PONDERING_IDS
+  );
+  assert.equal(invalidCategory.selectedCategory, 'All');
+  assert.equal(invalidCategory.preferences.orbOnlyMode, false);
+  assert.equal(invalidCategory.preferences.hasSeenStarterGuide, false);
 
   const amoled = sanitizePersistedState(
     {
@@ -135,4 +204,15 @@ test('sanitizePersistedState validates liquidGlassEnabled, animationsEnabled, sh
   );
   assert.equal(legacy.sparks, 35);
   assert.deepEqual(legacy.ownedOrbIds, [STARTER_ORB_ID]);
+  assert.deepEqual(legacy.excludedCategories, []);
+
+  const excludedValidation = sanitizePersistedState(
+    {
+      selectedCategory: 'Universe',
+      excludedCategories: [...PONDERING_CATEGORIES, 'FakeCategory'],
+    },
+    VALID_PONDERING_IDS
+  );
+  assert.equal(excludedValidation.excludedCategories.length, PONDERING_CATEGORIES.length - 1);
+  assert.equal(excludedValidation.selectedCategory, 'All');
 });

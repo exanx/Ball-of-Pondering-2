@@ -59,7 +59,7 @@ export const EXPANSION_ENTRIES: readonly RawPondering[] = [
   { text: 'The quietest moments of a trip are often the ones that linger longest in memory years later.', category: 'mind', kind: 'Thought', emoji: '🧭' },
   { text: 'A single dandelion puff can carry seeds over half a mile on a brisk afternoon breeze.', category: 'nature', kind: 'Fact', emoji: '🌬️' },
   { text: 'In Switzerland, it is illegal to own just one guinea pig because they are deeply social creatures.', category: 'nature', kind: 'Fact', emoji: '🐹' },
-  { text: 'The moon Illusion makes a rising moon near the horizon look huge, even though it measures the exact same size overhead.', category: 'mind', kind: 'Fact', emoji: '🌕' },
+  { text: 'The Moon illusion makes a rising moon near the horizon look huge, even though it measures the exact same size overhead.', category: 'mind', kind: 'Fact', emoji: '🌕' },
   { text: 'Early typewriter makers arranged keys in QWERTY partly so fast typists wouldn’t jam neighboring metal arms.', category: 'history', kind: 'Fact', emoji: '⌨️' },
   { text: 'A group of hummingbirds hovering near a feeder is charmingly called a charm.', category: 'nature', kind: 'Fact', emoji: '🐦' },
   { text: '“Numinous” describes that quiet, electric feeling of standing beneath a vast night sky.', category: 'language', kind: 'Fact', emoji: '🌌' },

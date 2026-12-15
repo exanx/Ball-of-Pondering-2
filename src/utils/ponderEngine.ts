@@ -1,9 +1,11 @@
 import { STARTER_ORB_ID, VALID_ORB_IDS } from '../data/orbCatalog';
 import {
   ORB_THEMES,
+  PONDERING_CATEGORIES,
   type AppPreferences,
   type OrbTheme,
   type PersistedState,
+  type PonderingCategory,
   type PonderingItem,
 } from '../types/pondering';
 
@@ -31,6 +33,8 @@ export const DEFAULT_PREFERENCES: AppPreferences = {
   typewriterEnabled: true,
   liquidGlassEnabled: true,
   animationsEnabled: true,
+  orbOnlyMode: false,
+  hasSeenStarterGuide: false,
 };
 
 export function createInitialState(): PersistedState {
@@ -39,6 +43,8 @@ export function createInitialState(): PersistedState {
     sparks: 0,
     ownedOrbIds: [STARTER_ORB_ID],
     equippedOrbId: STARTER_ORB_ID,
+    selectedCategory: 'All',
+    excludedCategories: [],
     discoveredIds: [],
     savedIds: [],
     historyIds: [],
@@ -100,13 +106,22 @@ export function pickNextPondering(
   items: readonly PonderingItem[],
   discoveredIds: readonly number[],
   excludeId: number | null,
-  rng: () => number = Math.random
+  categoryFilter: PonderingCategory | 'All' = 'All',
+  rng: () => number = Math.random,
+  excludedCategories: readonly PonderingCategory[] = []
 ): PonderingItem | null {
-  if (items.length === 0) return null;
-  if (items.length === 1) return items[0];
+  const excludedSet = new Set(excludedCategories);
+  const scopedItems =
+    categoryFilter === 'All'
+      ? items.filter((item) => !excludedSet.has(item.category))
+      : items.filter((item) => item.category === categoryFilter);
+  const activeItems = scopedItems.length > 0 ? scopedItems : items;
+
+  if (activeItems.length === 0) return null;
+  if (activeItems.length === 1) return activeItems[0];
 
   const discoveredSet = new Set(discoveredIds);
-  const unseenPool = items.filter(
+  const unseenPool = activeItems.filter(
     (item) => !discoveredSet.has(item.id) && item.id !== excludeId
   );
 
@@ -118,10 +133,27 @@ export function pickNextPondering(
     return unseenPool[index];
   }
 
-  const nonRepeatPool = items.filter((item) => item.id !== excludeId);
-  const pool = nonRepeatPool.length > 0 ? nonRepeatPool : items;
+  const nonRepeatPool = activeItems.filter((item) => item.id !== excludeId);
+  const pool = nonRepeatPool.length > 0 ? nonRepeatPool : activeItems;
   const index = Math.min(pool.length - 1, Math.floor(rng() * pool.length));
   return pool[index];
+}
+
+export function countDiscoveredByCategory(
+  items: readonly PonderingItem[],
+  discoveredIds: readonly number[]
+): Record<PonderingCategory, number> {
+  const counts = Object.fromEntries(
+    PONDERING_CATEGORIES.map((category) => [category, 0])
+  ) as Record<PonderingCategory, number>;
+
+  const discoveredSet = new Set(discoveredIds);
+  for (const item of items) {
+    if (discoveredSet.has(item.id)) {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    }
+  }
+  return counts;
 }
 
 export function pickNextOrbThemeIndex(
@@ -219,11 +251,33 @@ export function sanitizePersistedState(
   const soundStyle = prefsObj.soundStyle;
   const validSoundStyles = new Set(['chime', 'harp', 'bell', 'random']);
 
+  const validCategorySet = new Set<string>(PONDERING_CATEGORIES);
+  const excludedSet = new Set<PonderingCategory>();
+  if (Array.isArray(obj.excludedCategories)) {
+    for (const entry of obj.excludedCategories) {
+      if (typeof entry === 'string' && validCategorySet.has(entry)) {
+        excludedSet.add(entry as PonderingCategory);
+      }
+    }
+  }
+  const maxExcluded = Math.max(0, PONDERING_CATEGORIES.length - 1);
+  const excludedCategories = Array.from(excludedSet).slice(0, maxExcluded);
+  const activeExcludedSet = new Set(excludedCategories);
+
+  const selectedCategory: PonderingCategory | 'All' =
+    typeof obj.selectedCategory === 'string' &&
+    validCategorySet.has(obj.selectedCategory) &&
+    !activeExcludedSet.has(obj.selectedCategory as PonderingCategory)
+      ? (obj.selectedCategory as PonderingCategory)
+      : 'All';
+
   return {
     totalClicks,
     sparks,
     ownedOrbIds,
     equippedOrbId,
+    selectedCategory,
+    excludedCategories,
     discoveredIds,
     savedIds: sanitizeIdList(obj.savedIds),
     historyIds: sanitizeIdList(obj.historyIds).slice(0, 60),
@@ -265,11 +319,18 @@ export function sanitizePersistedState(
         typeof prefsObj.animationsEnabled === 'boolean'
           ? prefsObj.animationsEnabled
           : DEFAULT_PREFERENCES.animationsEnabled,
+      orbOnlyMode:
+        typeof prefsObj.orbOnlyMode === 'boolean'
+          ? prefsObj.orbOnlyMode
+          : DEFAULT_PREFERENCES.orbOnlyMode,
+      hasSeenStarterGuide:
+        typeof prefsObj.hasSeenStarterGuide === 'boolean'
+          ? prefsObj.hasSeenStarterGuide
+          : DEFAULT_PREFERENCES.hasSeenStarterGuide,
     },
   };
 }
 
-export function formatDailyNumber(id: number, total: number): string {
-  const padWidth = String(total).length;
-  return `#${String(id).padStart(padWidth, '0')} of ${total}`;
+export function formatDailyNumber(id: number): string {
+  return `#${String(id).padStart(3, '0')}`;
 }

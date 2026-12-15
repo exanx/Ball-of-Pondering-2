@@ -1,8 +1,46 @@
-export type PonderingKind = 'Fact' | 'Thought' | 'Absurdity';
+export type PonderingKind = 'Fact' | 'Thought' | 'Absurdity' | 'Quote' | 'Joke';
+
+export type PonderingCategory =
+  | 'Universe'
+  | 'Science & Tech'
+  | 'Nature'
+  | 'Animals'
+  | 'History'
+  | 'Places'
+  | 'Famous People'
+  | 'World Faiths'
+  | 'Mind'
+  | 'Language'
+  | 'Food'
+  | 'Art & Music'
+  | 'Life & Love'
+  | 'Quote'
+  | 'Whimsy'
+  | 'Joke';
+
+export const PONDERING_CATEGORIES: readonly PonderingCategory[] = [
+  'Universe',
+  'Science & Tech',
+  'Nature',
+  'Animals',
+  'History',
+  'Places',
+  'Famous People',
+  'World Faiths',
+  'Mind',
+  'Language',
+  'Food',
+  'Art & Music',
+  'Life & Love',
+  'Quote',
+  'Whimsy',
+  'Joke',
+] as const;
 
 export interface PonderingItem {
   id: number;
   text: string;
+  category: PonderingCategory;
   kind: PonderingKind;
   emoji: string;
 }
@@ -150,6 +188,8 @@ export interface AppPreferences {
   typewriterEnabled: boolean;
   liquidGlassEnabled: boolean;
   animationsEnabled: boolean;
+  orbOnlyMode: boolean;
+  hasSeenStarterGuide: boolean;
 }
 
 export interface PersistedState {
@@ -157,6 +197,8 @@ export interface PersistedState {
   sparks: number;
   ownedOrbIds: string[];
   equippedOrbId: string;
+  selectedCategory: PonderingCategory | 'All';
+  excludedCategories: PonderingCategory[];
   discoveredIds: number[];
   savedIds: number[];
   historyIds: number[];
